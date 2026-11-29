@@ -1,15 +1,16 @@
 # PromptDrawer
 
-**Your prompts, in every AI.** Save the prompts you keep retyping, reuse them with one click, and turn a rough request into a proper prompt, inside ChatGPT, Claude, Gemini, Perplexity and Copilot. Everything stays on your device.
+**Your prompts, in every AI.** Save the prompts you keep retyping, reuse them with one click, and turn a rough request into a proper brief, inside ChatGPT, Claude, Gemini, Perplexity and Copilot. You run the AI like an operator, not a prompter: say what done looks like, and let it get on with the job. Everything stays on your device.
 
 - **Save** what you are typing with `Alt+S` (or the small toolbar, or the right-click menu).
 - **Insert** any saved prompt into the chat you have open. `{{blanks}}` get filled in as you go.
-- **Improve** a rough line with `Alt+I` into a CIDI prompt (Context, Instructions, Details, Input): see a before/after diff, press *Use this*, and *Undo* if you change your mind. Works offline (instant structure), or asks the AI you are already talking to (free), or uses Chrome's on-device model or your own API key (Pro).
+- **Make this a template**: one click turns the specifics in a saved prompt (names, numbers, quotes, links) into `{{blanks}}` with the original kept as the default, so one good prompt becomes a reusable one.
+- **Improve** a rough line with `Alt+I` into a CIDI prompt (Context, Instructions, Details, Input), with a *Done looks like* line and a standing instruction to state assumptions and keep going instead of asking: see a before/after diff, press *Use this*, and *Undo* if you change your mind. Works offline (instant structure), or asks the AI you are already talking to (free), or uses Chrome's on-device model or your own API key (Pro).
 - **Brief mode** for bigger jobs: flip Improve to *Brief*, answer four short boxes (the job, why, rules, done looks like) and get a long, detailed CIDI prompt. No questions, only the job is required.
 - **Projects**: a reusable brief (context + instructions) that Improve folds into every rewrite, in every AI. One click to brief a new chat; `{{project}}` inside any saved prompt. Two free, unlimited with Pro.
 - **Ask all three**: send one prompt to every open AI tab and compare the answers (Pro).
 - **Folders, tags, favourites, search, version history, JSON/Markdown export**, three starter packs.
-- **No account, no server, no analytics.** Open source core (MIT). Every install gets a 7-day free Pro trial (no card); after that Pro is a one-time $4.99 key, or carry on with the free plan.
+- **Local only: no account, no server, no analytics.** Your prompts never leave your browser. Open source core (MIT). Every install gets a 7-day free Pro trial (no card); after that Pro is a one-time $4.99 key, or carry on with the free plan.
 
 ## Prompt or brief?
 
