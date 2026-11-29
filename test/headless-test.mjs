@@ -100,9 +100,21 @@ try {
   await panel.waitForSelector('.modal');
   log('variable modal appears', (await panel.locator('.modal input, .modal textarea').count()) === 1);
   await panel.keyboard.press('Escape');
+  // --- 0.3.4: "Make this a template" turns specifics into {{blank|original}} and leaves existing blanks alone ---
+  await panel.click('#new');
+  await panel.fill('#e-title', 'Landlord email'); await panel.fill('#e-folder', 'Tests'); await panel.fill('#e-body', 'Write to Jane Smith at jane@acme.com about the 3 broken heaters in "Flat 4B", see https://x.io/a. Tone {{tone|friendly}}.');
+  await panel.click('#e-save'); await panel.waitForSelector('#editor', { state: 'hidden' });
+  await panel.locator('#list .card', { hasText: 'Landlord email' }).locator('.template').click();
+  await panel.waitForSelector('#editor:not([hidden])');
+  const tplBody = await panel.inputValue('#e-body');
+  log('Template button opens a new prompt with specifics blanked', (await panel.textContent('#editor-title')) === 'New template' && (await panel.inputValue('#e-title')) === 'Landlord email (template)' && /\{\{name\|Jane Smith\}\}/.test(tplBody) && /\{\{email\|jane@acme\.com\}\}/.test(tplBody) && /\{\{number\|3\}\}/.test(tplBody) && /\{\{quote\|Flat 4B\}\}/.test(tplBody) && /\{\{link\|https:\/\/x\.io\/a\}\}\./.test(tplBody), JSON.stringify(tplBody));
+  log('existing {{blanks}} survive templating', /\{\{tone\|friendly\}\}/.test(tplBody) && !/\{\{number\|0\}\}/.test(tplBody));
+  await panel.click('#e-save'); await panel.waitForSelector('#editor', { state: 'hidden' });
+  log('template saves as a NEW prompt, original untouched', (await panel.locator('#list .card', { hasText: 'Landlord email' }).count()) === 2 && (await panel.locator('#list .card').count()) === 9);
   // improve via SW message (local engine)
   const improved = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'pd:improve', text: 'write an email to my landlord about the broken heater, friendly' }));
   log('improve local engine', improved?.ok && improved.mode === 'replace' && /Context:/.test(improved.improved) && improved.diff.length > 1, (improved?.improved || '').split('\n')[0]);
+  log('0.3.4: local Improve ends Details with a Done line and the keep-going line', /- Done looks like: I can send it as it is, with nothing left to fill in\.\n- If anything is missing or unclear, state your assumptions and keep going\. Ask me only if you are truly blocked, or before anything that cannot be undone\.\n\nInput: none provided\./.test(improved?.improved || '') && !/clarifying questions/.test(improved?.improved || ''), JSON.stringify((improved?.improved || '').split('\n').slice(-5)));
   const inchat = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'pd:improve', text: 'plan a trip', engine: 'inchat' }));
   log('improve in-chat engine', inchat?.ok && inchat.mode === 'inchat' && /prompt engineer/.test(inchat.improved));
   const nano = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'pd:improve', text: 'plan a trip', engine: 'nano' }));
@@ -118,7 +130,7 @@ try {
   // export json
   const [download] = await Promise.all([panel.waitForEvent('download'), panel.click('#export-json')]);
   const path = await download.path(); const json = JSON.parse(fs.readFileSync(path, 'utf8'));
-  log('export json includes projects, never keys', json.prompts.length === 7 && json.projects?.length === 1 && !JSON.stringify(json).includes('byokKeys'));
+  log('export json includes projects, never keys', json.prompts.length === 9 && json.projects?.length === 1 && !JSON.stringify(json).includes('byokKeys'));
   // --- welcome page ---
   const welcome = await ctx.newPage(); welcome.on('pageerror', e => errors.push('welcome: ' + e.message));
   await welcome.goto(`chrome-extension://${id}/welcome.html`); await welcome.waitForSelector('#try-go');
