@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "PromptDrawer",
-  "version": "0.3.3",
-  "description": "Your prompts, in every AI. Save and reuse prompts, tidy a quick prompt, or brief the AI on a bigger job. Stored on your device.",
+  "version": "0.3.4",
+  "description": "Your prompts, in every AI. Save, reuse and template prompts, tidy a quick one, or brief the AI like an operator. Local only: no account, prompts never leave your browser.",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",
