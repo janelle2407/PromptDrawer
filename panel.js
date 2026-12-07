@@ -2,7 +2,7 @@
 import { CHECKOUT_URL, FREE_LIMITS, LIMITS, PRO_FEATURES, PRO_PRICE, TRIAL_DAYS } from './config.js';
 import { getProStatus } from './lib/license.js';
 import { STARTER_PACKS } from './lib/packs.js';
-import { SPECIAL_VARIABLES, deletePrompt, deleteProject, fillVariables, findVariables, getProjects, getPrompts, getSettings, importProjects, importPrompts, projectBrief, savePrompt, saveProject, toMarkdown, uid, updateSettings } from './lib/storage.js';
+import { SPECIAL_VARIABLES, deletePrompt, deleteProject, fillVariables, findVariables, getProjects, getPrompts, getSettings, importProjects, importPrompts, projectBrief, savePrompt, saveProject, templatise, toMarkdown, uid, updateSettings } from './lib/storage.js';
 import { ENGINE_HELP } from './lib/improver.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -62,7 +62,7 @@ function card(p) {
   li.innerHTML = `<div class="head"><p class="title"></p><button class="star" type="button" aria-pressed="${p.favorite}" aria-label="Favourite">★</button></div>
     <p class="snippet"></p>
     <div class="meta-row"><span class="tag folder"></span>${p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}<span class="uses"></span></div>
-    <div class="btns"><button class="primary insert" type="button">Insert</button><button class="copy" type="button">Copy</button><button class="edit" type="button">Edit</button><button class="askall pro" type="button" title="${escapeHtml(PRO_FEATURES.askAll)}">Ask all</button></div>`;
+    <div class="btns"><button class="primary insert" type="button">Insert</button><button class="copy" type="button">Copy</button><button class="edit" type="button">Edit</button><button class="template" type="button" title="Make this a template: turn the specifics into {{blanks}} you fill in each time">Template</button><button class="askall pro" type="button" title="${escapeHtml(PRO_FEATURES.askAll)}">Ask all</button></div>`;
   li.querySelector('.title').textContent = p.title;
   li.querySelector('.snippet').textContent = p.body;
   li.querySelector('.folder').textContent = p.folder;
@@ -71,6 +71,7 @@ function card(p) {
   li.querySelector('.insert').addEventListener('click', () => insertPrompt(p));
   li.querySelector('.copy').addEventListener('click', () => withVariables(p, async text => { await navigator.clipboard.writeText(text); report('Copied.', 'ok'); }));
   li.querySelector('.edit').addEventListener('click', () => openEditor(p));
+  li.querySelector('.template').addEventListener('click', () => openTemplate(p));
   li.querySelector('.askall').addEventListener('click', () => withVariables(p, text => askAll(text)));
   return li;
 }
@@ -221,6 +222,16 @@ function openEditor(p) {
   }
   for (const id of ['improve', 'library', 'help', 'quick', 'project-editor']) $('#' + id).hidden = true;
   $('#editor').hidden = false; $('#e-title').focus();
+}
+// "Make this a template": open a NEW prompt pre-filled with the specifics turned into {{blanks}}.
+function openTemplate(p) {
+  const body = templatise(p.body);
+  openEditor(null);
+  state.editing = { ...state.editing, title: `${p.title} (template)`, folder: p.folder, tags: [...(p.tags || [])], body };
+  $('#editor-title').textContent = 'New template';
+  $('#e-title').value = state.editing.title; $('#e-folder').value = p.folder || ''; $('#e-tags').value = state.editing.tags.join(', '); $('#e-body').value = body;
+  report(body === p.body ? 'Nothing obvious to blank out. Add {{blanks}} yourself, then Save.' : 'Specifics turned into {{blank|original}}. Check them, then Save as a new prompt.');
+  $('#e-body').focus();
 }
 function closeEditor() { state.editing = null; $('#editor').hidden = true; showTab(state.tab); }
 

@@ -4,6 +4,15 @@
 
 - Prompt-quality eval (`test/prompt-eval.mjs`): 35 labelled fixtures with golden snapshots. 0.3.0 baseline: 1/35 pass; every miss is the always-on clarifying line (26) or a one-size-fits-all prompt that is too long for a small job (15). Facts are never dropped and nothing is invented. 0.4.0 must bring this to 35/35.
 
+## 0.3.4 (2026-11-29)
+
+Three small adds from the November 2026 prompting research (Anthropic, OpenAI and Google guides, plus the "operator" framing): the AI should know what finished looks like, and should keep going instead of asking.
+- **"Done looks like" line.** Every quick Improve now ends its Details with a one-line definition of a finished answer, matched to the kind of output (an email you can send as it is, a list with nothing missing, a plan you can start on). The Brief side already had one.
+- **State assumptions, keep going.** The line that used to invite "up to three clarifying questions" now tells the AI to state its assumptions and carry on, asking only when truly blocked or before anything that cannot be undone. The meta prompts for "Ask this AI" say the same.
+- **Make this a template.** A new Template button on every library card turns the specifics in a saved prompt (quoted text, names, numbers, emails, links) into `{{blank|original}}` and opens it as a new prompt for you to check and save. The original is kept as the default, so the template works untouched.
+- **Store copy.** Manifest, README and welcome page now say it plainly: operator, not prompter; local only, no account, prompts never leave your browser.
+- Tests: 4 new headless checks (78 total): Done line and assumptions line in local Improve, Brief keeps its Done line, Template button blanks the right things and leaves existing `{{blanks}}` alone, and the template saves as a new prompt.
+
 ## 0.3.3 (2026-11-07)
 
 Two fixes from testing: paste works inside the Improve dialog, and the Input line no longer confuses the AI.
