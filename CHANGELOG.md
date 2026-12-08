@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Prompt-quality eval (`test/prompt-eval.mjs`): 35 labelled fixtures with golden snapshots. 0.3.0 baseline: 1/35 pass; every miss is the always-on clarifying line (26) or a one-size-fits-all prompt that is too long for a small job (15). Facts are never dropped and nothing is invented. 0.4.0 must bring this to 35/35.
+
 ## 0.3.4 (2026-11-29)
 
 Three small adds from the November 2026 prompting research (Anthropic, OpenAI and Google guides, plus the "operator" framing): the AI should know what finished looks like, and should keep going instead of asking.
