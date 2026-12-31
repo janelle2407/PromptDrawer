@@ -1,7 +1,7 @@
 import pw from '/opt/node-tools/node_modules/playwright/index.js'; const { chromium } = pw;
 import fs from 'node:fs';
 import { splitRules } from '../lib/improver.js';
-import { trialStatus } from '../lib/license.js';
+import { apiKeyProvider, trialStatus } from '../lib/license.js';
 const EXT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const userData = '/tmp/claude-0/-home-user/e3bcbd6b-ae7f-5919-a1b3-1c00faf18e9d/scratchpad/pdtest/profile';
 fs.rmSync(userData, { recursive: true, force: true });
@@ -154,6 +154,11 @@ try {
   const wiped = await opts.evaluate(() => chrome.storage.local.get(null));
   log('deleting all data keeps the trial clock', wiped.trial?.startedAt === snapshot.trial?.startedAt && !wiped.prompts && !wiped.settings, JSON.stringify({ before: snapshot.trial, after: wiped.trial, keys: Object.keys(wiped) }));
   await opts.evaluate(snap => chrome.storage.local.set(snap), snapshot); await opts.waitForTimeout(400);
+  // an API key pasted in the Licence box is caught before any permission prompt or network call
+  log('apiKeyProvider names Anthropic, OpenAI and Google keys and ignores licence keys', apiKeyProvider('sk-ant-api03-abc') === 'Anthropic' && apiKeyProvider('  sk-proj-abc123 ') === 'OpenAI' && apiKeyProvider('AIzaSyA1234567890abcdefghij') === 'Google' && apiKeyProvider('38b1460a-5104-4067-a91d-77b872934d51') === '' && apiKeyProvider('') === '');
+  await opts.fill('#licenseKey', 'sk-ant-api03-FAKE-test-key-not-real'); await opts.click('#licenseActivate'); await opts.waitForTimeout(300);
+  const keyWarn = { msg: await opts.textContent('#license-result'), tone: await opts.getAttribute('#license-result', 'data-tone'), box: await opts.inputValue('#licenseKey') };
+  log('an API key in the Licence box gets a clear warning and is cleared from the box', /API key from Anthropic, not a licence key/.test(keyWarn.msg) && /My own API key/.test(keyWarn.msg) && keyWarn.tone === 'error' && keyWarn.box === '', JSON.stringify({ msg: keyWarn.msg.slice(0, 60), tone: keyWarn.tone, box: keyWarn.box }));
   // --- end-to-end on routed fake chat hosts (real content script, real SW) ---
   const copilotHtml = `<!doctype html><html><body><textarea id="userInput" placeholder="Message Copilot"></textarea><button aria-label="Submit message" id="send">Send</button><script>window.sent=0;document.getElementById('send').addEventListener('click',()=>{window.sent++});</script></body></html>`;
   const chatgptHtml = `<!doctype html><html><body><div id="prompt-textarea" class="ProseMirror" contenteditable="true"><p><br></p></div><button data-testid="send-button" id="send">Send</button><script>
