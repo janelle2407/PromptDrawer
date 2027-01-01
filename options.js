@@ -1,6 +1,6 @@
 import { CHECKOUT_URL, HOMEPAGE, PRO_FEATURES, PRO_PRICE, TEST_MODE_PRO, TRIAL_DAYS } from './config.js';
 import { PROVIDER_LIST } from './lib/engines.js';
-import { activateLicense, getProStatus, isPro, removeLicense } from './lib/license.js';
+import { activateLicense, apiKeyProvider, getProStatus, isPro, removeLicense } from './lib/license.js';
 import { getByokKeys, getLicense, getSettings, getTrial, setByokKey, setTrial, updateSettings } from './lib/storage.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -78,6 +78,11 @@ $('#byokRemove').addEventListener('click', async () => {
 $('#licenseActivate').addEventListener('click', async () => {
   const key = $('#licenseKey').value.trim();
   if (!key || key.includes('…')) return show('#license-result', 'Paste the full key from your receipt.', 'error');
+  const apiProvider = apiKeyProvider(key);
+  if (apiProvider) { // an AI provider key in the licence box: point to the right place and clear it from view
+    $('#licenseKey').value = '';
+    return show('#license-result', `That looks like an API key from ${apiProvider}, not a licence key. Nothing was sent. Paste it under Improve engine > My own API key (Pro) instead.`, 'error');
+  }
   const granted = await chrome.permissions.request({ origins: ['https://api.lemonsqueezy.com/*'] }).catch(() => false);
   if (!granted) return show('#license-result', 'Permission to contact the licence server was not granted.', 'error');
   try { await activateLicense(key); show('#license-result', 'Pro is active on this device. Thank you!', 'ok'); load(); }
